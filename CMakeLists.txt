@@ -95,13 +95,28 @@ add_custom_command(TARGET shellcode POST_BUILD
     COMMENT "gen shellcode.asm"
 )
 
+# 生成C头文件
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+    add_custom_command(TARGET shellcode POST_BUILD
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/bin_to_header.py
+        ${CMAKE_BINARY_DIR}/shellcode.bin
+        ${CMAKE_BINARY_DIR}/shellcode_data.h
+        shellcode_data
+        COMMENT "gen shellcode_data.h"
+        DEPENDS ${CMAKE_BINARY_DIR}/shellcode.bin
+    )
+else()
+    message(WARNING "Python3 未找到，将跳过生成 shellcode_data.h 文件")
+endif()
+
 # ===========================================
 # 构建信息
 # ===========================================
 
 message(STATUS "===== 模块化 Android Shellcode 构建配置 =====")
 message(STATUS "架构: ${ANDROID_ABI}")
-message(STATUS "输出目标: shellcode.bin, shellcode.asm")
+message(STATUS "输出目标: shellcode, shellcode.bin, shellcode.asm, shellcode_data.h")
 message(STATUS "=============================================")
 
 # 生成链接脚本
